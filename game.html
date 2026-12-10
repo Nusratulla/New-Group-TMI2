@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Kubik O'yini | New-Group-TMI2</title>
+    <style>
+        :root {
+            --bg: #070b19;
+            --panel: rgba(15, 23, 42, 0.78);
+            --accent: #38bdf8;
+            --accent-2: #818cf8;
+            --danger: #f43f5e;
+            --success: #10b981;
+            --text: #f8fafc;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at 20% 20%, #1e1b4b 0%, var(--bg) 55%, #020617 100%);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .hud {
+            width: 100%;
+            max-width: 780px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 18px;
+            perspective: 800px;
+        }
+
+        .hud-card {
+            background: var(--panel);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-radius: 14px;
+            padding: 12px 16px;
+            text-align: center;
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.4);
+            transform: rotateX(6deg);
+            transition: transform 0.25s ease;
+        }
+
+        .hud-card:hover {
+            transform: rotateX(0deg) translateY(-2px);
+        }
+
+        .hud-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #94a3b8;
+            margin-bottom: 4px;
+        }
+
+        .hud-value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--accent);
+        }
+
+        .arena-wrapper {
+            width: 100%;
+            max-width: 780px;
+            height: 440px;
+            perspective: 1100px;
+        }
+
+        .arena {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(145deg, rgba(30, 41, 59, 0.7), rgba(15, 23, 42, 0.9));
+            border: 1px solid rgba(129, 140, 248, 0.35);
+            border-radius: 22px;
+            box-shadow:
+                0 30px 60px rgba(0, 0, 0, 0.65),
+                inset 0 0 40px rgba(56, 189, 248, 0.08);
+            overflow: hidden;
+            transform-style: preserve-3d;
+            transition: transform 0.15s ease-out;
+        }
+
+        .grid-floor {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+            background-size: 40px 40px;
+            transform: translateZ(-40px);
+            pointer-events: none;
+        }
+
+        /* 3D Kubik nishon */
+        .cube-target {
+            position: absolute;
+            width: 56px;
+            height: 56px;
+            transform-style: preserve-3d;
+            cursor: pointer;
+            animation: spin3d 3.2s linear infinite;
+        }
+
+        .cube-face {
+            position: absolute;
+            width: 56px;
+            height: 56px;
+            border: 2px solid rgba(255, 255, 255, 0.65);
+            border-radius: 8px;
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.85), rgba(129, 140, 248, 0.85));
+            box-shadow: 0 0 18px rgba(56, 189, 248, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1rem;
+            color: #fff;
+        }
+
+        .cube-target.bonus .cube-face {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.9), rgba(52, 211, 153, 0.9));
+            box-shadow: 0 0 22px rgba(16, 185, 129, 0.7);
+        }
+
+        .cube-target.bomb .cube-face {
+            background: linear-gradient(135deg, rgba(244, 63, 94, 0.9), rgba(225, 29, 72, 0.9));
+            box-shadow: 0 0 22px rgba(244, 63, 94, 0.7);
+        }
+
+        .face-front  { transform: translateZ(28px); }
+        .face-back   { transform: rotateY(180deg) translateZ(28px); }
+        .face-right  { transform: rotateY(90deg) translateZ(28px); }
+        .face-left   { transform: rotateY(-90deg) translateZ(28px); }
+        .face-top    { transform: rotateX(90deg) translateZ(28px); }
+        .face-bottom { transform: rotateX(-90deg) translateZ(28px); }
+
+        @keyframes spin3d {
+            0%   { transform: rotateX(0deg) rotateY(0deg) scale(1); }
+            50%  { transform: rotateX(180deg) rotateY(180deg) scale(1.06); }
+            100% { transform: rotateX(360deg) rotateY(360deg) scale(1); }
+        }
+
+        .floating-score {
+            position: absolute;
+            font-weight: 800;
+            font-size: 1.15rem;
+            pointer-events: none;
+            animation: floatUp 0.75s ease-out forwards;
+        }
+
+        @keyframes floatUp {
+            0%   { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-48px) scale(1.25); }
+        }
+
+        .overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(7, 11, 25, 0.86);
+            backdrop-filter: blur(8px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 24px;
+            z-index: 10;
+        }
+
+        .overlay.hidden {
+            display: none;
+        }
+
+        .overlay h2 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .overlay p {
+            color: #cbd5e1;
+            max-width: 440px;
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+
+        .btn-3d {
+            padding: 14px 32px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #0f172a;
+            background: linear-gradient(135deg, #38bdf8, #818cf8);
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #1e3a8a, 0 15px 25px rgba(56, 189, 248, 0.35);
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+
+        .btn-3d:active {
+            transform: translateY(5px);
+            box-shadow: 0 3px 0 #1e3a8a, 0 6px 12px rgba(56, 189, 248, 0.25);
+        }
+
+        .nav-links {
+            margin-top: 16px;
+            display: flex;
+            gap: 16px;
+        }
+
+        .nav-links a {
+            color: #94a3b8;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+    </style>
+</head>
+<body>
+    <div class="hud">
+        <div class="hud-card">
+            <div class="hud-label">Ball</div>
+            <div class="hud-value" id="scoreEl">0</div>
+        </div>
+        <div class="hud-card">
+            <div class="hud-label">Kombo</div>
+            <div class="hud-value" id="comboEl">x1</div>
+        </div>
+        <div class="hud-card">
+            <div class="hud-label">Vaqt</div>
+            <div class="hud-value" id="timeEl">30</div>
+        </div>
+        <div class="hud-card">
+            <div class="hud-label">Rekord</div>
+            <div class="hud-value" id="bestEl">0</div>
+        </div>
+    </div>
+
+    <div class="arena-wrapper">
+        <div class="arena" id="arena">
+            <div class="grid-floor"></div>
+
+            <div class="overlay" id="overlay">
+                <h2 id="overlayTitle">3D Kubik Ovchisi</h2>
+                <p id="overlayDesc">
+                    Aylanayotgan 3D kubiklarni bosing! Ko'k kubik (+10), Yashil bonus (+25), Qizil bomba (-20 va komboni buzadi).
+                </p>
+                <button class="btn-3d" id="startBtn">O'yinni boshlash</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="nav-links">
+        <a href="Zayniddin.html">Login sahifasi</a>
+        <a href="dashboard.html">Boshqaruv paneli</a>
+    </div>
+
+    <script>
+        const arena = document.getElementById('arena');
+        const overlay = document.getElementById('overlay');
+        const overlayTitle = document.getElementById('overlayTitle');
+        const overlayDesc = document.getElementById('overlayDesc');
+        const startBtn = document.getElementById('startBtn');
+        const scoreEl = document.getElementById('scoreEl');
+        const comboEl = document.getElementById('comboEl');
+        const timeEl = document.getElementById('timeEl');
+        const bestEl = document.getElementById('bestEl');
+
+        let score = 0;
+        let combo = 1;
+        let timeLeft = 30;
+        let bestScore = Number(localStorage.getItem('tmi2_3d_best') || 0);
+        let gameTimer = null;
+        let spawnTimer = null;
+        let isPlaying = false;
+
+        bestEl.textContent = bestScore;
+
+        // 3D arena tilt effect
+        arena.addEventListener('mousemove', (e) => {
+            if (!isPlaying) return;
+            const rect = arena.getBoundingClientRect();
+            const x = (e.clientX - rect.left) / rect.width - 0.5;
+            const y = (e.clientY - rect.top) / rect.height - 0.5;
+            arena.style.transform = `rotateY(${x * 8}deg) rotateX(${-y * 8}deg)`;
+        });
+
+        arena.addEventListener('mouseleave', () => {
+            arena.style.transform = 'rotateY(0deg) rotateX(0deg)';
+        });
+
+        function createFloatingText(x, y, text, color) {
+            const el = document.createElement('div');
+            el.className = 'floating-score';
+            el.textContent = text;
+            el.style.left = `${x}px`;
+            el.style.top = `${y}px`;
+            el.style.color = color;
+            arena.appendChild(el);
+            setTimeout(() => el.remove(), 750);
+        }
+
+        function spawnCube() {
+            if (!isPlaying) return;
+
+            const cube = document.createElement('div');
+            const roll = Math.random();
+            let type = 'normal';
+            let label = '+10';
+
+            if (roll > 0.82) {
+                type = 'bonus';
+                label = '+25';
+            } else if (roll < 0.18) {
+                type = 'bomb';
+                label = 'X';
+            }
+
+            cube.className = `cube-target ${type}`;
+            const maxX = arena.clientWidth - 70;
+            const maxY = arena.clientHeight - 70;
+            const posX = Math.max(14, Math.floor(Math.random() * maxX));
+            const posY = Math.max(14, Math.floor(Math.random() * maxY));
+
+            cube.style.left = `${posX}px`;
+            cube.style.top = `${posY}px`;
+
+            const faces = ['front', 'back', 'right', 'left', 'top', 'bottom'];
+            faces.forEach((f) => {
+                const face = document.createElement('div');
+                face.className = `cube-face face-${f}`;
+                face.textContent = label;
+                cube.appendChild(face);
+            });
+
+            const removeTimeout = setTimeout(() => {
+                if (cube.parentNode) {
+                    cube.remove();
+                    if (type !== 'bomb') {
+                        combo = 1;
+                        comboEl.textContent = `x${combo}`;
+                    }
+                }
+            }, 1700);
+
+            cube.addEventListener('click', (e) => {
+                e.stopPropagation();
+                clearTimeout(removeTimeout);
+                cube.remove();
+
+                if (type === 'bomb') {
+                    score = Math.max(0, score - 20);
+                    combo = 1;
+                    createFloatingText(posX, posY, '-20', '#f43f5e');
+                } else {
+                    const base = type === 'bonus' ? 25 : 10;
+                    const gained = base * combo;
+                    score += gained;
+                    combo = Math.min(5, combo + 1);
+                    createFloatingText(posX, posY, `+${gained}`, type === 'bonus' ? '#10b981' : '#38bdf8');
+                }
+
+                scoreEl.textContent = score;
+                comboEl.textContent = `x${combo}`;
+            });
+
+            arena.appendChild(cube);
+        }
+
+        function endGame() {
+            isPlaying = false;
+            clearInterval(gameTimer);
+            clearInterval(spawnTimer);
+            arena.querySelectorAll('.cube-target').forEach((c) => c.remove());
+            arena.style.transform = 'rotateY(0deg) rotateX(0deg)';
+
+            if (score > bestScore) {
+                bestScore = score;
+                localStorage.setItem('tmi2_3d_best', String(bestScore));
+                bestEl.textContent = bestScore;
+            }
+
+            overlayTitle.textContent = "O'yin tugadi!";
+            overlayDesc.textContent = `Sizning natijangiz: ${score} ball. Rekord: ${bestScore} ball.`;
+            startBtn.textContent = "Qayta o'ynash";
+            overlay.classList.remove('hidden');
+        }
+
+        function startGame() {
+            score = 0;
+            combo = 1;
+            timeLeft = 30;
+            isPlaying = true;
+
+            scoreEl.textContent = '0';
+            comboEl.textContent = 'x1';
+            timeEl.textContent = '30';
+            overlay.classList.add('hidden');
+
+            spawnCube();
+            spawnTimer = setInterval(spawnCube, 650);
+            gameTimer = setInterval(() => {
+                timeLeft -= 1;
+                timeEl.textContent = String(timeLeft);
+                if (timeLeft <= 0) {
+                    endGame();
+                }
+            }, 1000);
+        }
+
+        startBtn.addEventListener('click', startGame);
+    </script>
+</body>
+</html>
