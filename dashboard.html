@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boshqaruv paneli | New-Group-TMI2</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #f3f4f6;
+            color: #111827;
+        }
+
+        header {
+            background: #ffffff;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 16px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        header h1 {
+            font-size: 1.25rem;
+            color: #4f46e5;
+        }
+
+        .logout-btn {
+            padding: 8px 16px;
+            background: #eef2ff;
+            color: #4f46e5;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        .logout-btn:hover {
+            background: #e0e7ff;
+        }
+
+        main {
+            max-width: 960px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .card h2 {
+            font-size: 0.9rem;
+            color: #6b7280;
+            margin-bottom: 8px;
+        }
+
+        .card .value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #111827;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>New-Group-TMI2 — Boshqaruv paneli</h1>
+        <a href="Zayniddin.html" class="logout-btn">Chiqish</a>
+    </header>
+
+    <main>
+        <div class="grid">
+            <div class="card">
+                <h2>Foydalanuvchilar</h2>
+                <div class="value">128</div>
+            </div>
+            <div class="card">
+                <h2>Faol sessiyalar</h2>
+                <div class="value">24</div>
+            </div>
+            <div class="card">
+                <h2>Loyihalar</h2>
+                <div class="value">12</div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
